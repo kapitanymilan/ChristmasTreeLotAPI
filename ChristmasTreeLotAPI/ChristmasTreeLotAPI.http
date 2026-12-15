@@ -1,4 +1,96 @@
 @ChristmasTreeLotAPI_HostAddress = http://localhost:5219
-
-
+@id = 7
+@newId = 25
+### Összes fa, ár szerint növekvő sorrendben – várt: 200
+GET {{ChristmasTreeLotAPI_HostAddress}}/api/trees
+Accept: application/json
+### Egy fa – várt: 200
+GET {{ChristmasTreeLotAPI_HostAddress}}/api/trees/{{id}}
+Accept: application/json
+### Nem létező fa – várt: 404
+GET {{ChristmasTreeLotAPI_HostAddress}}/api/trees/9999
+Accept: application/json
+### Nem szám az azonosító – várt: 404 (a {id:int} miatt nincs ilyen útvonal)
+GET {{ChristmasTreeLotAPI_HostAddress}}/api/trees/abc
+Accept: application/json
+### Új fa – várt: 201, Location fejléc, "isSold": false
+POST {{ChristmasTreeLotAPI_HostAddress}}/api/trees
+Content-Type: application/json
+{
+"species": "Nordmann-fenyő",
+"grower": "Fenyőliget Kertészet",
+"heightCm": 170,
+"price": 15900,
+"isPotted": false
+}
+### Új fa id-val – várt: 201, az id-t figyelmen kívül hagyja (nem 500!)
+POST {{ChristmasTreeLotAPI_HostAddress}}/api/trees
+Content-Type: application/json
+{
+"id": 5,
+"species": "Lucfenyő",
+"grower": "Fenyőliget Kertészet",
+"heightCm": 140,
+"price": 6500,
+"isPotted": true
+}
+### Új fa fajta nélkül – várt: 400, "A fajta megadása kötelező."
+POST {{ChristmasTreeLotAPI_HostAddress}}/api/trees
+Content-Type: application/json
+{
+"grower": "Fenyőliget Kertészet",
+"heightCm": 150,
+"price": 7000,
+"isPotted": false
+}
+### Új fa rossz számokkal – várt: 400, két hibaüzenet
+POST {{ChristmasTreeLotAPI_HostAddress}}/api/trees
+Content-Type: application/json
+{
+"species": "Ezüstfenyő",
+"grower": "Fenyőliget Kertészet",
+"heightCm": 30,
+"price": 500,
+"isPotted": false
+}
+### Módosítás: a fát eladták, olcsóbban – várt: 204
+PUT {{ChristmasTreeLotAPI_HostAddress}}/api/trees/{{newId}}
+Content-Type: application/json
+{
+"species": "Nordmann-fenyő",
+"grower": "Fenyőliget Kertészet",
+"heightCm": 170,
+"price": 14900,
+"isPotted": false,
+"isSold": true
+}
+### Módosítás után lekérve – várt: 200, "price": 14900, "isSold": true
 ###
+GET {{ChristmasTreeLotAPI_HostAddress}}/api/trees/{{newId}}
+Accept: application/json
+### Nem létező fa módosítása – várt: 404
+PUT {{ChristmasTreeLotAPI_HostAddress}}/api/trees/9999
+Content-Type: application/json
+{
+"species": "Nincs ilyen",
+"grower": "Fenyőliget Kertészet",
+"heightCm": 100,
+"price": 5000,
+"isPotted": false,
+"isSold": false
+}
+### Módosítás túl hosszú termelőnévvel – várt: 400, "A termelő neve legfeljebb 50 karakter lehet."
+PUT {{ChristmasTreeLotAPI_HostAddress}}/api/trees/{{newId}}
+Content-Type: application/json
+{
+"species": "Nordmann-fenyő",
+"grower": "Fenyőliget Kertészet és Karácsonyfa-nagykereskedés Korlátolt Felelősségű Társaság",
+"heightCm": 170,
+"price": 14900,
+"isPotted": false,
+"isSold": true
+}
+### Törlés – várt: 204
+DELETE {{ChristmasTreeLotAPI_HostAddress}}/api/trees/{{newId}}
+### Törlés még egyszer – várt: 404
+DELETE {{ChristmasTreeLotAPI_HostAddress}}/api/trees/{{newId}}
